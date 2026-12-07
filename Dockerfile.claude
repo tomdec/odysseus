@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y \
     vim \
     sudo \
     zstd \
+    python3 \
     && rm -rf /var/lib/apt/lists/*
 
 # Create a non-root user 'developer' for security
@@ -63,7 +64,7 @@ RUN echo '#!/bin/bash\n\n' \
     '# Start Claude session with all arguments except the first (repo name)\n' \
     'echo "Starting Claude..."\n' \
     'shift\n' \
-    'exec claude "$@"' > .local/bin/claude-in-repo && \
+    'exec claude --mcp-config /opt/searxng-mcp/mcp.json "$@"' > .local/bin/claude-in-repo && \
     chmod +x .local/bin/claude-in-repo
 
 # Set PATH so claude-code is accessible

@@ -213,6 +213,7 @@ services:
     environment:
       - OLLAMA_HOST=http://ollama:11434
       - OLLAMA_CONTEXT_LENGTH=64000
+      - SEARXNG_URL=http://searxng:8080
       - CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
       - DISABLE_TELEMETRY=1
       - DISABLE_ERROR_REPORTING=1
@@ -230,6 +231,8 @@ services:
       - /home/tomd/Projects:/home/developer/projects
       - claude-config:/home/developer/.claude
       - ./CLAUDE.md:/home/developer/.claude/CLAUDE.md
+      - ./mcp_servers/searxng_mcp.py:/opt/searxng-mcp/server.py:ro
+      - ./mcp_servers/searxng_mcp.json:/opt/searxng-mcp/mcp.json:ro
     restart: unless-stopped
 
 

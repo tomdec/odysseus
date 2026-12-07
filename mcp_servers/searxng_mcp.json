@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "searxng": {
+      "command": "python3",
+      "args": ["/opt/searxng-mcp/server.py"],
+      "env": { "SEARXNG_URL": "http://searxng:8080" }
+    }
+  }
+}
