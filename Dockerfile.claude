@@ -1,0 +1,76 @@
+# Use Ubuntu 20.04 as base image
+FROM ubuntu:20.04
+
+# Set environment variables to avoid interactive prompts
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TERM=xterm
+
+# Update package lists and install required packages
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    git \
+    unzip \
+    vim \
+    sudo \
+    zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+# Create a non-root user 'developer' for security
+RUN useradd -m -s /bin/bash developer && \
+    echo "developer ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# Switch to the developer user
+USER developer
+WORKDIR /home/developer
+
+# Create directory for mounting code repository
+RUN mkdir -p /home/developer/projects
+
+# Install Ollama client for local model access
+RUN curl -fsSL https://ollama.com/install.sh | sh
+
+# Install Claude Code CLI
+RUN curl -fsSL https://claude.ai/install.sh | bash
+
+# Create the entrypoint script
+RUN echo '#!/bin/bash\n\n' \
+    'echo "Starting Claude environment setup..."\n' \
+    'echo "Script path ($0): $0"\n' \
+    'echo "Current working directory: $(pwd)"\n\n' \
+    '# Debug information about arguments\n' \
+    'echo "Number of arguments: $#"\n' \
+    'echo "All arguments: $@"\n\n' \
+    '# Check if a repository name was passed as an argument\n' \
+    'if [ -n "$1" ]; then\n' \
+    '    REPO_NAME="$1"\n' \
+    '    PROJECT_DIR="/home/developer/projects/$REPO_NAME"\n\n' \
+    '    if [ -d "$PROJECT_DIR" ]; then\n' \
+    '        echo "Found project directory: $PROJECT_DIR"\n' \
+    '        cd "$PROJECT_DIR"\n' \
+    '    else\n' \
+    '        echo "Project directory not found: $PROJECT_DIR"\n' \
+    '        echo "Falling back to /home/developer/projects"\n' \
+    '        cd /home/developer/projects\n' \
+    '    fi\n' \
+    'else\n' \
+    '    # No argument provided, fallback to the projects directory\n' \
+    '    echo "No repository specified, using fallback directory: /home/developer/projects"\n' \
+    '    cd /home/developer/projects\n' \
+    'fi\n\n' \
+    '# Display current directory\n' \
+    'echo "Current working directory is now: $(pwd)"\n\n' \
+    '# Start Claude session with all arguments except the first (repo name)\n' \
+    'echo "Starting Claude..."\n' \
+    'shift\n' \
+    'exec claude "$@"' > .local/bin/claude-in-repo && \
+    chmod +x .local/bin/claude-in-repo
+
+# Set PATH so claude-code is accessible
+ENV PATH="/home/developer/.local/bin:${PATH}"
+
+# Expose a port if needed (can be changed or removed)
+#EXPOSE 8080
+
+# Default command to keep container alive, by waiting on non-existent device
+CMD ["tail", "-f", "/dev/null"]

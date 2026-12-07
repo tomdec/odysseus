@@ -9,7 +9,9 @@ services:
     # — e.g. ghcr.io/odysseus-dev/odysseus:1.0.2-7c8070f (X.Y.Z-<sha>) — since
     # :latest and bare :X.Y.Z tags move on every main push.
     image: ${ODYSSEUS_IMAGE:-ghcr.io/odysseus-dev/odysseus:latest}
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     ports:
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-7011}:7000"
     volumes:
@@ -192,7 +194,48 @@ services:
       - NTFY_BASE_URL=${NTFY_BASE_URL:-http://localhost:8091}
     restart: unless-stopped
 
+  ollama:
+    image: ollama/ollama
+    environment:
+      - OLLAMA_CONTEXT_LENGTH=64000
+    ports:
+      - 11434:11434
+    gpus: all
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+  claude:
+    build:
+      context: .
+      dockerfile: Dockerfile.claude
+    user: developer
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_CONTEXT_LENGTH=64000
+      - CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+      - DISABLE_TELEMETRY=1
+      - DISABLE_ERROR_REPORTING=1
+      - ANTHROPIC_BASE_URL=http://ollama:11434
+      - ANTHROPIC_AUTH_TOKEN=ollama
+      - ANTHROPIC_DEFAULT_SONNET_MODEL=qwen3.8:latest
+      - ANTHROPIC_DEFAULT_HAIKU_MODEL=qwen3.8:latest
+      - ANTHROPIC_DEFAULT_OPUS_MODEL=qwen3.8:latest
+      - CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1
+      # Get from Ollama model page: https://ollama.com/search
+      - CLAUDE_MODEL_NAME=qwen3.8
+      - CLAUDE_MODEL_TOKENS=256k
+      - CLAUDE_CODE_MAX_OUTPUT_TOKENS=256000
+    volumes:
+      - /home/tomd/Projects:/home/developer/projects
+      - claude-config:/home/developer/.claude
+      - ./CLAUDE.md:/home/developer/.claude/CLAUDE.md
+    restart: unless-stopped
+
+
 volumes:
   searxng-data:
   chromadb-data:
   ntfy-cache:
+  ollama:
+  claude-config:
