@@ -64,7 +64,7 @@ RUN echo '#!/bin/bash\n\n' \
     '# Start Claude session with all arguments except the first (repo name)\n' \
     'echo "Starting Claude..."\n' \
     'shift\n' \
-    'exec claude --mcp-config /opt/searxng-mcp/mcp.json "$@"' > .local/bin/claude-in-repo && \
+    'exec claude --mcp-config /opt/searxng-mcp/mcp.json $CLAUDE_EXTRA_ARGS "$@"' > .local/bin/claude-in-repo && \
     chmod +x .local/bin/claude-in-repo
 
 # Set PATH so claude-code is accessible
