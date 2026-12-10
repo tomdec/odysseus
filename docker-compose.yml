@@ -216,17 +216,12 @@ services:
       - SEARXNG_URL=http://searxng:8080
       - CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
       - CLAUDE_EXTRA_ARGS=--permission-mode manual
-      - DISABLE_TELEMETRY=1
-      - DISABLE_ERROR_REPORTING=1
       - ANTHROPIC_BASE_URL=http://ollama:11434
       - ANTHROPIC_AUTH_TOKEN=ollama
       - ANTHROPIC_DEFAULT_SONNET_MODEL=qwen3.8:latest
       - ANTHROPIC_DEFAULT_HAIKU_MODEL=qwen3.8:latest
       - ANTHROPIC_DEFAULT_OPUS_MODEL=qwen3.8:latest
       - CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT=1
-      # Get from Ollama model page: https://ollama.com/search
-      - CLAUDE_MODEL_NAME=qwen3.8
-      - CLAUDE_MODEL_TOKENS=256k
       - CLAUDE_CODE_MAX_OUTPUT_TOKENS=256000
     volumes:
       - /home/tomd/Projects:/home/developer/projects
